@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Ticket Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6f9;
+    color: #222;
+}
+
+header {
+    background: #063b35;
+    color: white;
+    padding: 22px 8%;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav h2 {
+    font-size: 23px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+/* PAGE 1 */
+
+.hero {
+    min-height: 85vh;
+    background: linear-gradient(135deg, #075e50, #102f4b);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+.hero button {
+    background: #ffb703;
+    color: #222;
+}
+
+/* COMMON */
+
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+h2 {
+    color: #075e50;
+    margin-bottom: 22px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    padding: 13px 22px;
+    background: #087e68;
+    color: white;
+    font-size: 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.back-btn {
+    background: #555;
+}
+
+/* SEATS */
+
+.seat-info {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.seat-info span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.available-box { background: #ddd; }
+.selected-box { background: #087e68; }
+.booked-box { background: #e74c3c; }
+
+.bus {
+    max-width: 400px;
+    margin: auto;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.driver {
+    text-align: right;
+    padding: 15px;
+    border-bottom: 2px dashed #ccc;
+    margin-bottom: 20px;
+}
+
+.seats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 40px 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.seat {
+    padding: 14px 3px;
+    background: #ddd;
+    color: #222;
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.seat.selected {
+    background: #087e68;
+    color: white;
+}
+
+.seat.booked {
+    background: #e74c3c;
+    color: white;
+    cursor: not-allowed;
+}
+
+.total {
+    background: #e8f5f1;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 22px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* TICKET */
+
+#ticket {
+    display: none;
+    border: 2px dashed #087e68;
+    padding: 22px;
+    margin-top: 25px;
+    line-height: 2;
+}
+
+#ticket h2 {
+    text-align: center;
+}
+
+.ticket-actions {
+    display: none;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    background: #063b35;
+    color: white;
+    padding: 20px;
+}
+
+@media(max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .container {
+        margin: 20px 10px;
+        padding: 20px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #ticket, #ticket * {
+        visibility: visible;
+    }
+
+    #ticket {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <h2>🚌 Bus Ticket System</h2>
+        <span>Online Booking</span>
+    </nav>
+</header>
+
+
+<!-- PAGE 1: HOME -->
+
+<section id="page1" class="page active">
+
+    <div class="hero">
+
+        <h1>Bus Ticket Management System</h1>
+
+        <p>Book Your Bus Ticket Easily and Comfortably</p>
+
+        <button onclick="showPage(2)">
+            Book a Ticket
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- PAGE 2: PASSENGER INFORMATION -->
+
+<section id="page2" class="page">
+
+    <div class="container">
+
+        <h2>Passenger Information</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Passenger Name</label>
+                <input type="text" id="name"
+                placeholder="Enter your name">
+            </div>
+
+            <div>
+                <label>Mobile Number</label>
+                <input type="tel" id="phone"
+                placeholder="Enter mobile number">
+            </div>
+
+            <div>
+                <label>Address</label>
+                <input type="text" id="address"
+                placeholder="Enter your address">
+            </div>
+
+            <div>
+                <label>Journey Date</label>
+                <input type="date" id="date">
+            </div>
+
+            <div>
+                <label>From</label>
+                <select id="from">
+                    <option value="">Select Starting Point</option>
+                    <option>Cumilla</option>
+                    <option>Dhaka</option>
+                    <option>Chattogram</option>
+                    <option>Sylhet</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Destination</label>
+                <select id="to">
+                    <option value="">Select Destination</option>
+                    <option>Dhaka</option>
+                    <option>Cumilla</option>
+                    <option>Chattogram</option>
+                    <option>Sylhet</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Journey Time</label>
+                <select id="time">
+                    <option value="">Select Time</option>
+                    <option>08:00 AM</option>
+                    <option>10:00 AM</option>
+                    <option>02:00 PM</option>
+                    <option>06:00 PM</option>
+                    <option>10:00 PM</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+
+            <button class="back-btn"
+            onclick="showPage(1)">
+                Back
+            </button>
+
+            <button onclick="goToSeats()">
+                Next: Select Seats →
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PAGE 3: SEAT SELECTION -->
+
+<section id="page3" class="page">
+
+    <div class="container">
+
+        <h2>Select Your Seats</h2>
+
+        <div class="seat-info">
+
+            <span><i class="box available-box"></i> Available</span>
+
+            <span><i class="box selected-box"></i> Selected</span>
+
+            <span><i class="box booked-box"></i> Unavailable</span>
+
+        </div>
+
+        <div class="bus">
+
+            <div class="driver">🚍 Driver</div>
+
+            <div id="seatContainer"></div>
+
+        </div>
+
+        <div class="total">
+
+            <span>
+                Selected: <span id="seatCount">0</span>
+            </span>
+
+            <span>
+                Total: ৳<span id="totalFare">0</span>
+            </span>
+
+        </div>
+
+        <p style="margin-top:12px">
+            Per Seat Fare: ৳650
+        </p>
+
+        <div class="buttons">
+
+            <button class="back-btn"
+            onclick="showPage(2)">
+                ← Back
+            </button>
+
+            <button onclick="generateTicket()">
+                Generate Ticket
+            </button>
+
+        </div>
+
+
+        <!-- GENERATED TICKET -->
+
+        <div id="ticket">
+
+            <h2>🚌 BUS TICKET</h2>
+
+            <hr>
+
+            <p><b>Ticket Serial:</b> <span id="tSerial"></span></p>
+
+            <p><b>Name:</b> <span id="tName"></span></p>
+
+            <p><b>Phone:</b> <span id="tPhone"></span></p>
+
+            <p><b>Address:</b> <span id="tAddress"></span></p>
+
+            <p><b>From:</b> <span id="tFrom"></span></p>
+
+            <p><b>Destination:</b> <span id="tTo"></span></p>
+
+            <p><b>Date:</b> <span id="tDate"></span></p>
+
+            <p><b>Time:</b> <span id="tTime"></span></p>
+
+            <p><b>Seats:</b> <span id="tSeats"></span></p>
+
+            <hr>
+
+            <h3>Total Fare: ৳<span id="tFare"></span></h3>
+
+            <p style="text-align:center">
+                Thank You For Traveling With Us!
+            </p>
+
+        </div>
+
+        <div class="ticket-actions" id="ticketActions">
+
+            <button onclick="downloadTicket()">
+                Download Ticket
+            </button>
+
+            <button onclick="window.print()">
+                Print Ticket
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<footer>
+    <p>© 2026 Bus Ticket Management System</p>
+</footer>
+
+
+<script>
+
+// BASIC SETTINGS
+
+const FARE = 650;
+
+const unavailableSeats = ["A3", "B2", "C4", "D1"];
+
+const seatRows = ["A", "B", "C", "D"];
+
+let selectedSeats = [];
+
+let ticketText = "";
+
+let serialNumber = Number(
+    localStorage.getItem("ticketSerial") || 0
+);
+
+
+// PAGE NAVIGATION
+
+function showPage(pageNumber) {
+
+    document.querySelectorAll(".page").forEach(function(page) {
+
+        page.classList.remove("active");
+
+    });
+
+    document.getElementById("page" + pageNumber)
+    .classList.add("active");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+// VALIDATE PASSENGER INFORMATION
+
+function goToSeats() {
+
+    const name = document.getElementById("name").value.trim();
+
+    const phone = document.getElementById("phone").value.trim();
+
+    const address = document.getElementById("address").value.trim();
+
+    const from = document.getElementById("from").value;
+
+    const to = document.getElementById("to").value;
+
+    const date = document.getElementById("date").value;
+
+    const time = document.getElementById("time").value;
+
+    if (!name || !phone || !address ||
+        !from || !to || !date || !time) {
+
+        alert("Please fill in all information.");
+
+        return;
+    }
+
+    if (phone.length < 10) {
+
+        alert("Please enter a valid phone number.");
+
+        return;
+    }
+
+    if (from === to) {
+
+        alert("Starting point and destination must be different.");
+
+        return;
+    }
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    const journeyDate = new Date(date + "T00:00:00");
+
+    if (journeyDate < today) {
+
+        alert("Please select a valid future date.");
+
+        return;
+    }
+
+    showPage(3);
+
+}
+
+
+// CREATE SEATS
+
+function createSeats() {
+
+    const container = document.getElementById("seatContainer");
+
+    container.innerHTML = "";
+
+    seatRows.forEach(function(row) {
+
+        const rowDiv = document.createElement("div");
+
+        rowDiv.className = "seats-row";
+
+        for (let i = 1; i <= 4; i++) {
+
+            if (i === 3) {
+
+                const space = document.createElement("div");
+
+                rowDiv.appendChild(space);
+
+            }
+
+            const seatNumber = row + i;
+
+            const seat = document.createElement("div");
+
+            seat.className = "seat";
+
+            seat.textContent = seatNumber;
+
+            if (unavailableSeats.includes(seatNumber)) {
+
+                seat.classList.add("booked");
+
+            } else {
+
+                seat.addEventListener("click", function() {
+
+                    selectSeat(seatNumber);
+
+                });
+
+            }
+
+            rowDiv.appendChild(seat);
+
+        }
+
+        container.appendChild(rowDiv);
+
+    });
+
+}
+
+
+// SELECT SEAT
+
+function selectSeat(seatNumber) {
+
+    if (selectedSeats.includes(seatNumber)) {
+
+        selectedSeats = selectedSeats.filter(function(seat) {
+
+            return seat !== seatNumber;
+
+        });
+
+    } else {
+
+        selectedSeats.push(seatNumber);
+
+    }
+
+    updateSeatUI();
+
+}
+
+
+// UPDATE SEAT AND FARE
+
+function updateSeatUI() {
+
+    const allSeats = document.querySelectorAll(".seat");
+
+    allSeats.forEach(function(seat) {
+
+        seat.classList.toggle(
+            "selected",
+            selectedSeats.includes(seat.textContent)
+        );
+
+    });
+
+    document.getElementById("seatCount").textContent =
+        selectedSeats.length;
+
+    document.getElementById("totalFare").textContent =
+        selectedSeats.length * FARE;
+
+}
+
+
+// GENERATE TICKET
+
+function generateTicket() {
+
+    if (selectedSeats.length === 0) {
+
+        alert("Please select at least one seat.");
+
+        return;
+    }
+
+    const name = document.getElementById("name").value.trim();
+
+    const phone = document.getElementById("phone").value.trim();
+
+    const address = document.getElementById("address").value.trim();
+
+    const from = document.getElementById("from").value;
+
+    const to = document.getElementById("to").value;
+
+    const date = document.getElementById("date").value;
+
+    const time = document.getElementById("time").value;
+
+    const total = selectedSeats.length * FARE;
+
+    serialNumber++;
+
+    localStorage.setItem("ticketSerial", serialNumber);
+
+    const serial = "BUS-" +
+        String(serialNumber).padStart(6, "0");
+
+
+    document.getElementById("tSerial").textContent = serial;
+
+    document.getElementById("tName").textContent = name;
+
+    document.getElementById("tPhone").textContent = phone;
+
+    document.getElementById("tAddress").textContent = address;
+
+    document.getElementById("tFrom").textContent = from;
+
+    document.getElementById("tTo").textContent = to;
+
+    document.getElementById("tDate").textContent = date;
+
+    document.getElementById("tTime").textContent = time;
+
+    document.getElementById("tSeats").textContent =
+        selectedSeats.join(", ");
+
+    document.getElementById("tFare").textContent = total;
+
+
+    ticketText = `
+BUS TICKET MANAGEMENT SYSTEM
+
+Ticket Serial: ${serial}
+
+Passenger Name: ${name}
+Phone: ${phone}
+Address: ${address}
+
+From: ${from}
+Destination: ${to}
+
+Journey Date: ${date}
+Journey Time: ${time}
+
+Seats: ${selectedSeats.join(", ")}
+
+Total Fare: ${total} BDT
+
+Thank You!
+`;
+
+
+    document.getElementById("ticket").style.display = "block";
+
+    document.getElementById("ticketActions").style.display = "flex";
+
+    document.getElementById("ticket").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// DOWNLOAD TICKET
+
+function downloadTicket() {
+
+    if (!ticketText) return;
+
+    const blob = new Blob([ticketText], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "bus-ticket.txt";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+// INITIALIZE
+
+createSeats();
+
+</script>
+
+</body>
+</html>
